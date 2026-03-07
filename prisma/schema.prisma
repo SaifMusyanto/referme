@@ -1,0 +1,103 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+model Users {
+  user_id       Int       @id @default(autoincrement())
+  username      String    @unique
+  email         String    @unique
+  phone_number  String?
+  password      String
+  role_id       Int
+  created_at    DateTime  @default(now())
+  updated_at    DateTime  @updatedAt
+
+  Role          Roles     @relation(fields: [role_id], references: [role_id])
+  Merchants     Merchants?
+  Transactions  Transactions[]
+}
+
+model Roles {
+  role_id   Int     @id @default(autoincrement())
+  role_name String  @unique
+
+  Users     Users[]
+}
+
+model Badges {
+  badge_id   Int      @id @default(autoincrement())
+  badge_name String   @unique
+
+  Merchants  Merchants[]
+}
+
+model Merchants {
+  merchant_id           Int       @id @default(autoincrement())
+  user_id               Int       @unique
+  merchant_name         String    @unique
+  badge_id              Int?
+  deskripsi_merchant    String?
+  profil_image          String?
+  banner_image          String?
+  current_product_total Int       @default(0)
+  max_product           Int       @default(50)
+  created_at            DateTime  @default(now())
+
+  Users                 Users     @relation(fields: [user_id], references: [user_id])
+  Badges                Badges?   @relation(fields: [badge_id], references: [badge_id])
+  Categories            Categories[]
+  Products              Products[]
+}
+
+model Categories {
+  category_id    Int       @id @default(autoincrement())
+  merchant_id    Int
+  category_name  String
+  category_image String?
+
+  Merchants      Merchants @relation(fields: [merchant_id], references: [merchant_id])
+  Products       Products[]
+}
+
+model Products {
+  product_id     Int       @id @default(autoincrement())
+  merchant_id    Int
+  product_name   String
+  link_referral  String
+  category_id    Int?
+
+  Merchants      Merchants @relation(fields: [merchant_id], references: [merchant_id])
+  Categories     Categories? @relation(fields: [category_id], references: [category_id])
+}
+
+
+model Pricelist {
+  pricelist_id   Int           @id @default(autoincrement())
+  quota          Int
+  price          Float
+
+  Transactions   Transactions[]
+}
+
+model Transactions {
+  detail_id      Int       @id @default(autoincrement())
+  user_id        Int
+  pricelist_id   Int
+  payment_method Int
+  status         String
+  total_price    Float
+
+  Users          Users     @relation(fields: [user_id], references: [user_id])
+  Pricelist      Pricelist @relation(fields: [pricelist_id], references: [pricelist_id])
+}
